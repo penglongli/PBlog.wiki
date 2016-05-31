@@ -23,6 +23,53 @@ mvn package -DskipTests
 * Tomcat 7+
 
 ### 首页(PC端)功能讲解
+
+1. 用户访问 "/" 根目录，会首先经过GlobalInterceptor.java文件：
+全局拦截器主要获得用户设备、IP、判断移动端与PC端、设置默认为夜间模式
+2. 然后通过Spring的Handler Mapping解析访问路径，进而访问IndexController.java，返回home.jsp视图：
+``` java
+@RequestMapping(value = "/", method = RequestMethod.GET)
+    public String index(HttpServletRequest request, Model model) {
+        Boolean mobile = (Boolean) request.getAttribute("mobile");
+
+        if(mobile) {
+            PageRequest pageRequest = new PageRequest(1, 10);
+
+            Pagination<ArticleInfoVO> pagination = articleInfoService.page(pageRequest, request);
+            ArticleInfoVO firstArticleInfoVO = null;
+            if(pagination.getItems().size() > 0){
+                firstArticleInfoVO = pagination.getItems().get(0);
+            }
+
+            model.addAttribute("pagination", pagination);
+            model.addAttribute("firstArticle", firstArticleInfoVO);
+
+            return "web/index/index_mobile";
+        }else {
+            return "web/home";
+        }
+    }
+```
+3. 在home.jsp视图中加载AngularJS的模块，通过app.js的$routeProvider模块发送request请求获得视图和json数据：
+app.js:
+``` java
+$routeProvider.when('/index', {
+            templateUrl: '/index/layout',
+            controller: IndexController
+        });
+```
+IndexController.java:
+``` java
+$http.get('/topTenArticle.json').
+            success(function(data) {
+                $scope.detail = data.detail;
+                $scope.articleList = data.pagination.items;
+                $scope.f_article = data.firstArticle;
+
+                initializeIndex($scope.f_article.content);
+            })
+```
+
 ![](http://www.pelinli.com/static/image/9cfc537ce8ce41be94c05f15979f7ea3.png)
 ### 首页(移动端)功能讲解
 
