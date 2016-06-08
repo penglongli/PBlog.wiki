@@ -1,4 +1,4 @@
-更新：5/31/2016 | 个人邮箱：<mailto:penglong95.li@gmail.com>
+更新：5/31/2016 | 个人邮箱：<mailto:penglong95.li@gmail.com> | <strong>尚未写完</strong>
 
 ## 安装使用
 
